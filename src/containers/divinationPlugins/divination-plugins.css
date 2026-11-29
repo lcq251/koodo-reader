@@ -1,0 +1,265 @@
+.divination-plugin-page {
+  position: absolute;
+  top: 80px;
+  left: 220px;
+  width: calc(100% - 220px);
+  height: calc(100% - 125px);
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.divination-plugin-viewport {
+  position: relative;
+  overflow: auto;
+  padding: 16px;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--text-color);
+  order: 1;
+}
+
+.divination-plugin-root {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.divination-plugin-error {
+  color: #e74c3c;
+  padding: 16px;
+  font-size: 14px;
+}
+
+.divination-plugin-rail {
+  align-self: start;
+  order: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-right: 1px solid var(--sidebar-divider);
+  color: var(--text-color);
+}
+
+.rail-header {
+  padding: 12px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 1px solid var(--sidebar-divider);
+  flex-shrink: 0;
+}
+
+.rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+}
+
+.rail-item:hover {
+  background: var(--hover-bg);
+}
+
+.rail-item.active {
+  background: var(--tab-active-bg);
+}
+
+.rail-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.rail-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail-download {
+  color: var(--text-weak);
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.rail-download:hover {
+  color: var(--accent-bg);
+}
+
+.rail-remove {
+  color: var(--text-weak);
+  cursor: pointer;
+  padding: 0 4px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.rail-remove:hover {
+  color: #e74c3c;
+}
+
+.rail-empty {
+  padding: 12px 14px;
+  color: var(--text-weak);
+  font-size: 12px;
+}
+
+.rail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--sidebar-divider);
+  flex-shrink: 0;
+}
+
+.rail-button {
+  padding: 8px 10px;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+}
+
+.rail-button:hover {
+  background: var(--hover-bg);
+}
+
+/* 示例插件演示界面 */
+.demo-divination-app {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+
+.demo-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.demo-meta {
+  margin: 0 0 16px;
+  color: var(--text-weak);
+  font-size: 13px;
+}
+
+.demo-section {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+}
+
+.demo-section h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.demo-hint {
+  margin: 0;
+  color: var(--text-weak);
+  font-size: 13px;
+}
+
+.demo-book-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.demo-button {
+  padding: 6px 14px;
+  border: 1px solid var(--divider);
+  border-radius: 6px;
+  background: var(--hover-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.demo-button:hover {
+  background: var(--tab-active-bg);
+}
+
+/* 易经学习主页插件 */
+.yijing-study-app {
+  max-width: 760px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.yijing-title {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.yijing-subtitle {
+  margin: 0 0 20px;
+  color: var(--text-weak);
+  font-size: 13px;
+}
+
+.yijing-section {
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+}
+
+.yijing-h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.yijing-item {
+  margin-bottom: 14px;
+}
+
+.yijing-item:last-child {
+  margin-bottom: 0;
+}
+
+.yijing-item-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.yijing-quote {
+  margin: 0 0 4px;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent-bg);
+  color: var(--text-color);
+  font-size: 13px;
+}
+
+.yijing-source {
+  color: var(--text-weak);
+  font-size: 12px;
+  text-align: right;
+}
+
+.yijing-text {
+  color: var(--text-color);
+  font-size: 13px;
+}

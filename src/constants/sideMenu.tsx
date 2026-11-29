@@ -1,7 +1,7 @@
 export const sideMenu = [
   {
     name: "Books",
-    icon: "home-line",
+    icon: "bookshelf-line",
     mode: "home",
   },
   {

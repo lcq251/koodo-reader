@@ -2,9 +2,12 @@
 import DeletedBookList from "../containers/lists/deletedBookList";
 import NoteList from "../containers/lists/noteList";
 import EmptyPage from "../containers/emptyPage";
+import DivinationPluginsPage from "../containers/divinationPlugins";
 
 export const routes = [
   { path: "empty", component: EmptyPage },
+  { path: "divination", component: DivinationPluginsPage },
+  { path: "pluginManager", component: DivinationPluginsPage },
   { path: "note", component: NoteList },
   { path: "highlight", component: NoteList },
   { path: "home", component: BookList },
@@ -12,4 +15,3 @@ export const routes = [
   { path: "favorite", component: BookList },
   { path: "trash", component: DeletedBookList },
 ];
-

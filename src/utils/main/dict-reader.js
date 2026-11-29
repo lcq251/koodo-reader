@@ -1827,7 +1827,7 @@ class BglReader {
 /* -------------------------------------------------------------------------- */
 
 function classifyFile(filePath) {
-  const name = path.basename(filePath);
+  const name = path.basename(filePath.replace(/\\/g, "/"));
   const lower = name.toLowerCase();
   const lastDot = lower.lastIndexOf(".");
   const extension = lastDot >= 0 ? lower.slice(lastDot + 1) : "";

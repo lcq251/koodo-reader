@@ -19,6 +19,13 @@ import {
   parseBookDragData,
 } from "../../utils/reader/bookDrag";
 import { useAppStore } from "../../store/useAppStore";
+import {
+  getActiveKey,
+  listPlugins,
+  setActiveKey,
+  subscribeRegistry,
+} from "../../divination/plugins/registry";
+import type { PluginRecord } from "../../divination/plugins/types";
 
 export interface SidebarState {
   hoverMode: string;
@@ -59,8 +66,21 @@ const Sidebar = () => {
     newShelfName: "",
     dropTargetShelf: "",
   }));
+  const [divinationExpanded, setDivinationExpanded] = useState(false);
+  const [divinationPlugins, setDivinationPlugins] = useState<PluginRecord[]>(
+    () => listPlugins()
+  );
   const newShelfInput = useRef<HTMLInputElement>(null);
   const prevIsOpenSortShelfDialog = useRef(isOpenSortShelfDialog);
+
+  useEffect(() => {
+    // 先读一次再订阅：固定插件播种发生在宿主页 mount（渲染阶段），早于本 effect，
+    // 若只依赖通知会错过初始播种。
+    setDivinationPlugins(listPlugins());
+    return subscribeRegistry(() => {
+      setDivinationPlugins(listPlugins());
+    });
+  }, []);
 
   const handleDocumentDragEnd = useCallback(() => {
     setState((prev) => ({ ...prev, dropTargetShelf: "" }));
@@ -230,6 +250,122 @@ const Sidebar = () => {
   });
   const isBookDropTarget = (mode: string) =>
     mode === "favorite" || mode === "trash";
+
+  const handleOpenPlugin = (key: string) => {
+    setActiveKey(key);
+    handleMode("divination");
+    navigate("/manager/divination");
+  };
+
+  const handleOpenDivination = () => {
+    // 进入占卜测算主页（固定插件 = 内置 builtin，即列表第一个/内置插件）
+    const list = listPlugins();
+    const builtin = list.find((p) => p.builtin) || list[0];
+    if (builtin) setActiveKey(builtin.manifest.key);
+    handleMode("divination");
+    navigate("/manager/divination");
+  };
+
+  const renderDivinationMenu = () => {
+    const sorted = [...divinationPlugins].sort(
+      (a, b) =>
+        (a.manifest.order ?? 100) - (b.manifest.order ?? 100) ||
+        a.manifest.name.localeCompare(b.manifest.name)
+    );
+    const activeKey = getActiveKey();
+    return (
+      <>
+        <li
+          key="divination"
+          className="side-menu-item"
+          id="sidebar-divination"
+          onClick={() => {
+            handleOpenDivination();
+          }}
+        >
+          <div className="side-menu-selector">
+            <div
+              className="side-menu-icon"
+              style={isCollapsed ? {} : { marginLeft: "38px" }}
+            >
+              <span
+                className="icon-home-line"
+                style={
+                  isCollapsed
+                    ? { position: "relative", marginLeft: "-9px" }
+                    : {}
+                }
+              ></span>
+            </div>
+            <span
+              style={
+                isCollapsed ? { display: "none", width: "70%" } : { width: "60%" }
+              }
+            >
+              {t("Divination")}
+            </span>
+            {!isCollapsed && (
+              <span
+                className="icon-dropdown"
+                style={{
+                  marginLeft: "auto",
+                  marginRight: "20px",
+                  fontSize: "12px",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDivinationExpanded((v) => !v);
+                }}
+              ></span>
+            )}
+          </div>
+        </li>
+        {divinationExpanded && !isCollapsed && (
+          <ul className="divination-submenu">
+            {sorted.length === 0 ? (
+              <li className="divination-submenu-empty">
+                {t("No plugins installed")}
+              </li>
+            ) : (
+              sorted.map((p) => (
+                <li
+                  key={p.manifest.key}
+                  className={
+                    "divination-submenu-item" +
+                    (p.manifest.key === activeKey ? " active" : "")
+                  }
+                  onClick={() => {
+                    handleOpenPlugin(p.manifest.key);
+                  }}
+                >
+                  <span className="divination-submenu-icon">
+                    {p.manifest.icon &&
+                    /^https?:\/\//.test(p.manifest.icon) ? (
+                      <img
+                        src={p.manifest.icon}
+                        alt=""
+                        style={{
+                          width: 14,
+                          height: 14,
+                          objectFit: "contain",
+                          display: "block",
+                        }}
+                      />
+                    ) : (
+                      p.manifest.icon || "📦"
+                    )}
+                  </span>
+                  <span className="divination-submenu-name">
+                    {p.manifest.name}
+                  </span>
+                </li>
+              ))
+            )}
+          </ul>
+        )}
+      </>
+    );
+  };
 
   const renderSideMenu = () => {
     return sideMenu.map((item) => {
@@ -433,7 +569,10 @@ const Sidebar = () => {
           className="side-menu-container-parent"
           style={isCollapsed ? { width: "70px" } : {}}
         >
-          <ul className="side-menu-container">{renderSideMenu()}</ul>
+          <ul className="side-menu-container">
+            {renderDivinationMenu()}
+            {renderSideMenu()}
+          </ul>
           <div
             className="side-shelf-title-container"
             style={
@@ -579,7 +718,7 @@ const Sidebar = () => {
             <ul className="side-shelf-container">{renderSideShelf()}</ul>
           )}
         </div>
-        {/* Stats button at the bottom */}
+        {/* Stats + Plugin Manager at the bottom */}
         <div className="side-menu-about" style={{ paddingBottom: 8 }}>
           <div
             className={"side-menu-selector"}
@@ -617,6 +756,48 @@ const Sidebar = () => {
               }
             >
               {t("Reading Stats")}
+            </span>
+          </div>
+          <div
+            className={
+              mode === "pluginManager"
+                ? "side-menu-selector active-selector"
+                : "side-menu-selector"
+            }
+            style={{ cursor: "pointer", position: "relative" }}
+            onClick={() => {
+              handleSidebar("pluginManager");
+            }}
+          >
+            {mode === "pluginManager" ? (
+              <div className="side-menu-selector-container"></div>
+            ) : null}
+            <div
+              className="side-menu-icon"
+              style={
+                isCollapsed
+                  ? { marginLeft: "10px", marginRight: "8px" }
+                  : { marginLeft: "20px", marginRight: "15px" }
+              }
+            >
+              <span
+                className={
+                  mode === "pluginManager"
+                    ? "icon-grid sidebar-shelf-icon active-icon"
+                    : "icon-grid sidebar-shelf-icon"
+                }
+                style={{ fontSize: 14 }}
+              ></span>
+            </div>
+            <span
+              className="sidebar-plugin-manager-label"
+              style={
+                isCollapsed
+                  ? { whiteSpace: "nowrap", fontSize: "12px" }
+                  : { width: "61%" }
+              }
+            >
+              {t("Plugin Manager")}
             </span>
           </div>
         </div>
